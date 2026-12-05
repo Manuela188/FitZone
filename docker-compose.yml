@@ -39,6 +39,16 @@ services:
       timeout: 5s
       retries: 10
 
+
+  gateway:                 
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      AUTH_URL: http://auth:3000
+      NEGOCIO_URL: http://negocio:3000
+      AUDITORIA_URL: http://auditoria:3000
+
 volumes:
   auth_data:
   negocio_data:
