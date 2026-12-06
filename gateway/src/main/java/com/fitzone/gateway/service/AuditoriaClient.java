@@ -17,13 +17,13 @@ public class AuditoriaClient {
     public AuditoriaClient(@Value("${AUDITORIA_URL:http://localhost:3003}") String urlAuditoria) {
         this.restClient = RestClient.create(urlAuditoria);
     }
-
-    @Async
+ @Async
     public void enviar(EventoAuditoria evento) {
         try {
-            // TU LINEA 1: la llamada POST
+            restClient.post().uri("/interno/eventos").body(evento).retrieve().toBodilessEntity();
         } catch (Exception e) {
-            // TU LINEA 2: log.warn(...)
+            log.warn("No se pudo enviar el evento a Auditoria: {}", e.getMessage());
         }
     }
+
 }
