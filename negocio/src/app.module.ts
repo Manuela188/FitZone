@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ReservasModule } from './reservas/reservas.module';
 
 @Module({
   imports: [
@@ -30,6 +31,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         extra: { allowPublicKeyRetrieval: true }, //permite que mysql2 pida la llave pública de MySQL 8.4 para autenticarse; solo para desarrollo local, en producción se usa SSL.
       }),
     }),
+
+    ReservasModule,
   ],
   // Controladores que atienden las rutas HTTP de este módulo
   controllers: [AppController],
