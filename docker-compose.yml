@@ -1,0 +1,55 @@
+services:
+
+  mysql-auth:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${AUTH_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: auth_db
+    volumes:
+      - auth_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-negocio:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${NEGOCIO_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: negocio_db
+    volumes:
+      - negocio_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-auditoria:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${AUDITORIA_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: auditoria_db
+    volumes:
+      - auditoria_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+
+  gateway:                 
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      AUTH_URL: http://auth:3000
+      NEGOCIO_URL: http://negocio:3000
+      AUDITORIA_URL: http://auditoria:3000
+
+volumes:
+  auth_data:
+  negocio_data:
+  auditoria_data:
