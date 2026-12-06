@@ -11,6 +11,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import {
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateSocioDto } from './dto/create-socio.dto';
 import { UpdateSocioDto } from './dto/update-socio.dto';
 import { SociosService } from './socios.service';
@@ -18,6 +25,7 @@ import { SociosService } from './socios.service';
 /**
  * Controlador REST encargado de exponer los endpoints para gestionar socios en FitZone.
  */
+@ApiTags('Socios')
 @Controller('socios')
 export class SociosController {
   /**
@@ -35,6 +43,10 @@ export class SociosController {
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Registrar un nuevo socio' })
+  @ApiResponse({ status: 201, description: 'Socio creado exitosamente.' })
+  @ApiResponse({ status: 400, description: 'Datos de entrada inválidos.' })
+  @ApiResponse({ status: 409, description: 'El documento ya está registrado.' })
   create(@Body() dto: CreateSocioDto) {
     return this.sociosService.create(dto);
   }
@@ -46,6 +58,15 @@ export class SociosController {
    * @returns Listado de socios con estado HTTP 200.
    */
   @Get()
+  @ApiOperation({ summary: 'Listar socios registrados (opcionalmente filtrados por estado activo)' })
+  @ApiQuery({
+    name: 'activo',
+    required: false,
+    type: Boolean,
+    description: 'Filtra socios activos (true) o inactivos (false).',
+  })
+  @ApiResponse({ status: 200, description: 'Listado de socios obtenido correctamente.' })
+  @ApiResponse({ status: 400, description: 'El parámetro query activo no es un booleano válido.' })
   findAll(
     @Query('activo', new ParseBoolPipe({ optional: true })) activo?: boolean,
   ) {
@@ -59,6 +80,11 @@ export class SociosController {
    * @returns Socio encontrado con estado HTTP 200.
    */
   @Get(':id')
+  @ApiOperation({ summary: 'Consultar un socio por ID' })
+  @ApiParam({ name: 'id', type: Number, description: 'Identificador numérico del socio' })
+  @ApiResponse({ status: 200, description: 'Socio encontrado.' })
+  @ApiResponse({ status: 400, description: 'El ID debe ser un número entero.' })
+  @ApiResponse({ status: 404, description: 'No existe el socio con el ID indicado.' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.sociosService.findOne(id);
   }
@@ -71,6 +97,11 @@ export class SociosController {
    * @returns Socio actualizado con estado HTTP 200.
    */
   @Patch(':id')
+  @ApiOperation({ summary: 'Actualizar parcialmente los datos de un socio' })
+  @ApiParam({ name: 'id', type: Number, description: 'Identificador numérico del socio' })
+  @ApiResponse({ status: 200, description: 'Socio actualizado correctamente.' })
+  @ApiResponse({ status: 400, description: 'Datos o ID inválidos.' })
+  @ApiResponse({ status: 404, description: 'No existe el socio con el ID indicado.' })
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateSocioDto,
@@ -85,6 +116,11 @@ export class SociosController {
    * @returns Socio desactivado con estado HTTP 200.
    */
   @Patch(':id/desactivar')
+  @ApiOperation({ summary: 'Desactivar lógicamente un socio (activo: false)' })
+  @ApiParam({ name: 'id', type: Number, description: 'Identificador numérico del socio' })
+  @ApiResponse({ status: 200, description: 'Socio desactivado correctamente.' })
+  @ApiResponse({ status: 400, description: 'El ID debe ser un número entero.' })
+  @ApiResponse({ status: 404, description: 'No existe el socio con el ID indicado.' })
   desactivar(@Param('id', ParseIntPipe) id: number) {
     return this.sociosService.desactivar(id);
   }
