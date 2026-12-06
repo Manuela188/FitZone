@@ -1,9 +1,9 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
 
 /**
- * Entidad de dominio que representa a un socio registrado en FitZone.
- * Pertenece a la base de datos propia del microservicio de Negocio sin llaves
- * foráneas hacia otros servicios.
+ * Entidad que representa a un socio registrado en FitZone.
+ * Pertenece al microservicio de Negocio y no tiene llaves foráneas
+ * hacia otros microservicios.
  */
 @Entity('socios')
 export class Socio {
@@ -14,51 +14,51 @@ export class Socio {
   id: number;
 
   /**
-   * Documento de identidad único del socio (máximo 20 caracteres).
+   * Documento de identidad único del socio.
    */
   @Column({ length: 20, unique: true })
   documento: string;
 
   /**
-   * Nombre del socio (obligatorio, máximo 100 caracteres).
+   * Nombre del socio.
    */
   @Column({ length: 100 })
   nombre: string;
 
   /**
-   * Apellido del socio (obligatorio, máximo 100 caracteres).
+   * Apellido del socio.
    */
   @Column({ length: 100 })
   apellido: string;
 
   /**
-   * Correo electrónico único del socio (máximo 150 caracteres).
+   * Correo electrónico único del socio.
    */
   @Column({ length: 150, unique: true })
   correo: string;
 
   /**
-   * Teléfono de contacto del socio (opcional, máximo 20 caracteres).
+   * Teléfono de contacto del socio (opcional).
    */
   @Column({ length: 20, nullable: true })
   telefono?: string;
 
   /**
-   * Indica si el socio está activo (`true` por defecto) para permitir
-   * desactivaciones lógicas sin eliminar registros.
+   * Indica si el socio está activo.
+   * Permite desactivar registros sin eliminarlos.
    */
   @Column({ default: true })
   activo: boolean;
 
   /**
-   * Identificador del usuario asociado en el servicio de Autenticación
-   * (opcional y sin llave foránea por desacoplamiento de bases de datos).
+   * Identificador del usuario asociado en el servicio de Autenticación.
+   * Es opcional y no tiene llave foránea.
    */
   @Column({ type: 'int', nullable: true })
   usuarioId?: number;
 
   /**
-   * Fecha y hora en que se crea el registro del socio.
+   * Fecha y hora de creación del registro.
    */
   @CreateDateColumn()
   fechaCreacion: Date;

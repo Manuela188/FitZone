@@ -1,12 +1,20 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 import { ClasesModule } from './clases/clases.module';
 import { EntrenadoresModule } from './entrenadores/entrenadores.module';
+import { MembresiasModule } from './membresias/membresias.module';
+import { PlanesModule } from './planes/planes.module';
 import { SociosModule } from './socios/socios.module';
+import { ReservasModule } from './reservas/reservas.module';
+import { AsistenciaModule } from './asistencia/asistencia.module';
 
+/**
+ * Módulo raíz de la aplicación: configura variables de entorno, conexión a MySQL
+ * mediante TypeORM y registra los módulos de dominio del microservicio.
+ */
 @Module({
   imports: [
     // Carga las variables del archivo .env y las deja disponibles globalmente
@@ -28,14 +36,19 @@ import { SociosModule } from './socios/socios.module';
       }),
     }),
 
-    // Registra el módulo encargado de la gestión de clases
+    // Registra los módulos encargados de la gestión de clases y entrenadores
     ClasesModule,
-
-    // Registra el módulo encargado de la gestión de entrenadores
     EntrenadoresModule,
 
-    // Registra el módulo encargado de la gestión de socios
+    // Registra los módulos de socios, planes y membresías
     SociosModule,
+    PlanesModule,
+    MembresiasModule,
+
+    // Registra el módulo encargado de la gestión de reservas
+    ReservasModule,
+
+    AsistenciaModule,
   ],
 
   // Controladores raíz de la aplicación
