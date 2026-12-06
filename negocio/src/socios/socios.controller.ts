@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseBoolPipe,
   ParseIntPipe,
   Patch,
   Post,
@@ -39,17 +40,16 @@ export class SociosController {
   }
 
   /**
-   * Lista los socios registrados, permitiendo filtrar opcionalmente por estado `activo`.
+   * Lista los socios registrados; Nest convierte y valida `activo` como booleano opcional (`400` si es inválido).
    *
-   * @param activo Filtro opcional (`true` o `false`) enviado por query param.
+   * @param activo Filtro opcional (`true` o `false`) validado por `ParseBoolPipe`.
    * @returns Listado de socios con estado HTTP 200.
    */
   @Get()
-  findAll(@Query('activo') activo?: string) {
-    // Convierte el query string a booleano solo cuando se envía explícitamente
-    const filtroActivo =
-      activo === undefined ? undefined : activo === 'true';
-    return this.sociosService.findAll(filtroActivo);
+  findAll(
+    @Query('activo', new ParseBoolPipe({ optional: true })) activo?: boolean,
+  ) {
+    return this.sociosService.findAll(activo);
   }
 
   /**
