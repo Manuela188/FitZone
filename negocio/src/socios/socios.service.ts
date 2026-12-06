@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateSocioDto } from './dto/create-socio.dto';
+import { UpdateSocioDto } from './dto/update-socio.dto';
 import { Socio } from './entities/socio.entity';
 
 /**
@@ -81,5 +82,48 @@ export class SociosService {
       throw new NotFoundException(`No existe el socio con id ${id}`);
     }
     return socio;
+  }
+
+  /**
+   * Actualiza parcialmente los datos de un socio existente validando que no se
+   * generen duplicados de documento ni de correo con otros registros.
+   *
+   * @param id Identificador del socio a actualizar.
+   * @param dto Datos parciales enviados para modificar el socio.
+   * @returns El socio actualizado y guardado en base de datos.
+   */
+  async update(id: number, dto: UpdateSocioDto): Promise<Socio> {
+    // Busca el socio por id; si no existe, findOne lanza NotFoundException (404)
+    const socio = await this.findOne(id);
+
+    // Solo verifica duplicados si el documento viene en el DTO y es distinto al actual
+    if (dto.documento && dto.documento !== socio.documento) {
+      const existeDocumento = await this.socioRepository.findOneBy({
+        documento: dto.documento,
+      });
+      if (existeDocumento) {
+        throw new ConflictException(
+          `El documento ${dto.documento} ya está registrado`,
+        );
+      }
+    }
+
+    // Solo verifica duplicados si el correo viene en el DTO y es distinto al actual
+    if (dto.correo && dto.correo !== socio.correo) {
+      const existeCorreo = await this.socioRepository.findOneBy({
+        correo: dto.correo,
+      });
+      if (existeCorreo) {
+        throw new ConflictException(
+          `El correo ${dto.correo} ya está registrado`,
+        );
+      }
+    }
+
+    // Copia solo los campos enviados en el DTO sobre la entidad y conserva el resto
+    Object.assign(socio, dto);
+
+    // Persiste los cambios y devuelve el registro actualizado
+    return await this.socioRepository.save(socio);
   }
 }
