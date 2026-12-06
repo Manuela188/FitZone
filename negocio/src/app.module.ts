@@ -3,9 +3,9 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { EntrenadoresController } from './entrenadores/entrenadores.controller';
-import { EntrenadoresService } from './entrenadores/entrenadores.service';
 import { ClasesModule } from './clases/clases.module';
+import { EntrenadoresModule } from './entrenadores/entrenadores.module';
+import { SociosModule } from './socios/socios.module';
 
 @Module({
   imports: [
@@ -30,12 +30,18 @@ import { ClasesModule } from './clases/clases.module';
 
     // Registra el módulo encargado de la gestión de clases
     ClasesModule,
+
+    // Registra el módulo encargado de la gestión de entrenadores
+    EntrenadoresModule,
+
+    // Registra el módulo encargado de la gestión de socios
+    SociosModule,
   ],
 
-  // Controladores que atienden las solicitudes HTTP
-  controllers: [AppController, EntrenadoresController],
+  // Controladores raíz de la aplicación
+  controllers: [AppController],
 
-  // Servicios que contienen la lógica de negocio
-  providers: [AppService, EntrenadoresService],
+  // Servicios raíz de la aplicación
+  providers: [AppService],
 })
 export class AppModule {}
