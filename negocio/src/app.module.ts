@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EntrenadoresController } from './entrenadores/entrenadores.controller';
 import { EntrenadoresService } from './entrenadores/entrenadores.service';
 import { ClasesModule } from './clases/clases.module';
+import { SociosModule } from './socios/socios.module';
 
 @Module({
   imports: [
