@@ -8,6 +8,7 @@ import { EntrenadoresModule } from './entrenadores/entrenadores.module';
 import { MembresiasModule } from './membresias/membresias.module';
 import { PlanesModule } from './planes/planes.module';
 import { SociosModule } from './socios/socios.module';
+import { ReservasModule } from './reservas/reservas.module';
 
 /**
  * Módulo raíz de la aplicación: configura variables de entorno, conexión a MySQL
@@ -34,20 +35,17 @@ import { SociosModule } from './socios/socios.module';
       }),
     }),
 
-    // Registra el módulo encargado de la gestión de clases
+    // Registra los módulos encargados de la gestión de clases y entrenadores
     ClasesModule,
-
-    // Registra el módulo encargado de la gestión de entrenadores
     EntrenadoresModule,
 
-    // Registra el módulo encargado de la gestión de socios
+    // Registra los módulos de socios, planes y membresías
     SociosModule,
-
-    // Registra el módulo encargado de la gestión de planes
     PlanesModule,
-
-    // Registra el módulo encargado de la gestión de membresías
     MembresiasModule,
+
+    // Registra el módulo encargado de la gestión de reservas
+    ReservasModule,
   ],
 
   // Controladores raíz de la aplicación

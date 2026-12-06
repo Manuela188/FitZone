@@ -20,51 +20,35 @@ export type TipoPlan = (typeof TIPOS_PLAN)[number];
  */
 @Entity('planes')
 export class Plan {
-  /**
-   * Identificador único autoincremental del plan (clave primaria).
-   */
+  // Identificador único autoincremental del plan.
   @PrimaryGeneratedColumn()
   id: number;
 
-  /**
-   * Nombre comercial único del plan (máximo 100 caracteres).
-   */
+  // Nombre comercial del plan, con un máximo de 100 caracteres y valor único.
   @Column({ type: 'varchar', length: 100, unique: true })
   nombre: string;
 
-  /**
-   * Periodicidad del plan (mensual, trimestral o anual).
-   */
+  // Periodicidad del plan, por ejemplo mensual, trimestral o anual.
   @Column({ type: 'varchar', length: 20 })
   tipo: string;
 
-  /**
-   * Precio del plan en formato decimal con 2 decimales.
-   */
+  // Precio del plan con dos decimales.
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   precio: number;
 
-  /**
-   * Cantidad de días de vigencia que otorga el plan.
-   */
+  // Cantidad de días durante los cuales el plan permanece vigente.
   @Column({ type: 'int' })
   duracionDias: number;
 
-  /**
-   * Número de clases semanales incluidas en el plan.
-   */
+  // Número máximo de clases semanales que incluye el plan.
   @Column({ type: 'int' })
   clasesSemanales: number;
 
-  /**
-   * Estado lógico del plan; por defecto se crea activo (true).
-   */
+  // Indica si el plan se encuentra activo. Por defecto, se crea activo.
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 
-  /**
-   * Fecha y hora de creación asignada automáticamente por TypeORM.
-   */
+  // Registra automáticamente la fecha y hora en que se crea el plan.
   @CreateDateColumn()
   fechaCreacion: Date;
 }
