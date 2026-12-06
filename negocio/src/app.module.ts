@@ -27,7 +27,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         database: config.get('DB_NAME'),
         autoLoadEntities: true, //registra solo las entidades que se creen en los modulos 
         synchronize: true, //crea y ajusta las tablas automáticamente a partir de las entidades; solo para desarrollo, en producción se usan migraciones porque puede borrar o alterar datos
-        extra: { allowPublicKeyRetrieval: true },
+        extra: { allowPublicKeyRetrieval: true }, //permite que mysql2 pida la llave pública de MySQL 8.4 para autenticarse; solo para desarrollo local, en producción se usa SSL.
       }),
     }),
   ],
