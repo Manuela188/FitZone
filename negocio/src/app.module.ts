@@ -31,6 +31,9 @@ import { SociosModule } from './socios/socios.module';
 
     // Registra el módulo encargado de la gestión de clases
     ClasesModule,
+
+    // Registra el módulo encargado de la gestión de socios
+    SociosModule,
   ],
 
   // Controladores que atienden las solicitudes HTTP
