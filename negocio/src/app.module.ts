@@ -1,42 +1,57 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { ClasesModule } from './clases/clases.module';
+import { EntrenadoresModule } from './entrenadores/entrenadores.module';
+import { MembresiasModule } from './membresias/membresias.module';
+import { PlanesModule } from './planes/planes.module';
+import { SociosModule } from './socios/socios.module';
 import { ReservasModule } from './reservas/reservas.module';
 
+/**
+ * Módulo raíz de la aplicación: configura variables de entorno, conexión a MySQL
+ * mediante TypeORM y registra los módulos de dominio del microservicio.
+ */
 @Module({
   imports: [
-    // Carga el archivo .env y deja sus variables disponibles en toda la app
+    // Carga las variables del archivo .env y las deja disponibles globalmente
     ConfigModule.forRoot({ isGlobal: true }),
 
-    // Conexión a MySQL. Es "async" porque debe esperar a que ConfigModule
-    // termine de leer el .env antes de usar sus valores
+    // Configura la conexión a la base de datos MySQL
     TypeOrmModule.forRootAsync({
-      // Le pide a Nest que entregue el ConfigService a la función de abajo
       inject: [ConfigService],
-      // Función que devuelve la configuración de la conexión
       useFactory: (config: ConfigService) => ({
-        // Tipo de base de datos
         type: 'mysql',
-        // Dirección del servidor MySQL, leída de la variable DB_HOST del .env
         host: config.get('DB_HOST'),
-        // Puerto de MySQL: el .env entrega texto, por eso se convierte a número con Number()
         port: Number(config.get('DB_PORT')),
         username: config.get('DB_USERNAME'),
         password: config.get('DB_PASSWORD'),
         database: config.get('DB_NAME'),
-        autoLoadEntities: true, //registra solo las entidades que se creen en los modulos 
-        synchronize: true, //crea y ajusta las tablas automáticamente a partir de las entidades; solo para desarrollo, en producción se usan migraciones porque puede borrar o alterar datos
-        extra: { allowPublicKeyRetrieval: true }, //permite que mysql2 pida la llave pública de MySQL 8.4 para autenticarse; solo para desarrollo local, en producción se usa SSL.
+        autoLoadEntities: true,
+        synchronize: true,
+        extra: { allowPublicKeyRetrieval: true },
       }),
     }),
 
+    // Registra los módulos encargados de la gestión de clases y entrenadores
+    ClasesModule,
+    EntrenadoresModule,
+
+    // Registra los módulos de socios, planes y membresías
+    SociosModule,
+    PlanesModule,
+    MembresiasModule,
+
+    // Registra el módulo encargado de la gestión de reservas
     ReservasModule,
   ],
-  // Controladores que atienden las rutas HTTP de este módulo
+
+  // Controladores raíz de la aplicación
   controllers: [AppController],
-  // Servicios con la lógica que usan los controladores
+
+  // Servicios raíz de la aplicación
   providers: [AppService],
 })
 export class AppModule {}
