@@ -126,4 +126,18 @@ export class SociosService {
     // Persiste los cambios y devuelve el registro actualizado
     return await this.socioRepository.save(socio);
   }
+
+  /**
+   * Desactiva lógicamente un socio marcando `activo` en `false` sin eliminar el registro,
+   * ya que se conserva el historial de membresías y reservas del socio.
+   *
+   * @param id Identificador del socio a desactivar.
+   * @returns El socio con su estado actualizado a inactivo.
+   */
+  async desactivar(id: number): Promise<Socio> {
+    // No se elimina el registro porque se conserva el historial de membresías y reservas del socio.
+    const socio = await this.findOne(id);
+    socio.activo = false;
+    return await this.socioRepository.save(socio);
+  }
 }
