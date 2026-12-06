@@ -3,11 +3,15 @@ import { NestFactory } from '@nestjs/core';
 // Módulo raíz que agrupa todo el microservicio
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-// PENDIENTE (escríbelo tú): import de DocumentBuilder y SwaggerModule desde '@nestjs/swagger'
+// Filtro global para estandarizar las respuestas de error en toda la API
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   // Crea la aplicación a partir del módulo raíz
   const app = await NestFactory.create(AppModule);
+
+  // Registra el filtro global para que todas las rutas respondan con el formato de error acordado
+  app.useGlobalFilters(new HttpExceptionFilter());
 
   // 1. Configura la información general de la API para Swagger
   const configuracion = new DocumentBuilder()
