@@ -5,6 +5,9 @@
   Get,
   UseGuards,
   Req,
+  Patch,
+  Param,
+  ParseIntPipe,
 } from '@nestjs/common';
 
 import { AuthService } from './auth.service.js';
@@ -14,6 +17,8 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { Roles } from './decorators/roles.decorator.js';
 import { Rol } from '../roles/rol.enum.js';
+import { CambiarRolDto } from '../usuarios/dto/cambiar-rol.dto.js';
+import { CambiarEstadoDto } from '../usuarios/dto/cambiar-estado.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -43,4 +48,35 @@ export class AuthController {
       mensaje: 'Acceso permitido. El usuario tiene rol ADMIN.',
     };
   }
-}
+
+  // LISTAR USUARIOS (SOLO ADMIN)
+  @Get('usuarios')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Rol.ADMIN)
+  listarUsuarios() {
+    return this.authService.listarUsuarios();
+  }
+
+  // CAMBIAR ROL DE UN USUARIO (SOLO ADMIN)
+  @Patch('usuarios/:id/rol')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Rol.ADMIN)
+  cambiarRol(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() datos: CambiarRolDto,
+  ) {
+    return this.authService.cambiarRolUsuario(id, datos.rol);
+  }
+
+  // ACTIVAR O DESACTIVAR USUARIO (SOLO ADMIN)
+  @Patch('usuarios/:id/estado')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Rol.ADMIN)
+  cambiarEstado(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() datos: CambiarEstadoDto,
+  ) {
+    return this.authService.cambiarEstadoUsuario(id, datos.activo);
+  }}
+
+
