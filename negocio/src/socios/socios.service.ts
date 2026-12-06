@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateSocioDto } from './dto/create-socio.dto';
@@ -48,5 +52,34 @@ export class SociosService {
 
     const nuevo = this.socioRepository.create(dto);
     return await this.socioRepository.save(nuevo);
+  }
+
+  /**
+   * Lista los socios registrados; si se envía `activo`, filtra por su estado,
+   * y si no viene (`undefined`), devuelve todos los registros.
+   *
+   * @param activo Filtro opcional por estado activo (`true` o `false`).
+   * @returns Lista de socios que cumplen el criterio.
+   */
+  async findAll(activo?: boolean): Promise<Socio[]> {
+    // Aplica el filtro por estado solo cuando `activo` está definido
+    if (activo !== undefined) {
+      return await this.socioRepository.find({ where: { activo } });
+    }
+    return await this.socioRepository.find();
+  }
+
+  /**
+   * Busca un socio por su identificador único y lanza `404` si no existe.
+   *
+   * @param id Identificador numérico del socio.
+   * @returns El socio encontrado.
+   */
+  async findOne(id: number): Promise<Socio> {
+    const socio = await this.socioRepository.findOneBy({ id });
+    if (!socio) {
+      throw new NotFoundException(`No existe el socio con id ${id}`);
+    }
+    return socio;
   }
 }
