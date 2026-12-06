@@ -9,6 +9,7 @@ import { MembresiasModule } from './membresias/membresias.module';
 import { PlanesModule } from './planes/planes.module';
 import { SociosModule } from './socios/socios.module';
 import { ReservasModule } from './reservas/reservas.module';
+import { AsistenciaModule } from './asistencia/asistencia.module';
 
 /**
  * Módulo raíz de la aplicación: configura variables de entorno, conexión a MySQL
@@ -46,6 +47,8 @@ import { ReservasModule } from './reservas/reservas.module';
 
     // Registra el módulo encargado de la gestión de reservas
     ReservasModule,
+
+    AsistenciaModule,
   ],
 
   // Controladores raíz de la aplicación
