@@ -1,0 +1,4 @@
+﻿services:
+  mysql-negocio:
+    ports:
+      - "3307:3306"
