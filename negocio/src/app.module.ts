@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
 import { ClasesModule } from './clases/clases.module';
 import { EntrenadoresModule } from './entrenadores/entrenadores.module';
 import { MembresiasModule } from './membresias/membresias.module';
@@ -14,7 +15,7 @@ import { AsistenciaModule } from './asistencia/asistencia.module';
 
 /**
  * Módulo raíz de la aplicación: configura variables de entorno, conexión a MySQL
- * mediante TypeORM y registra los módulos de dominio del microservicio.
+ * mediante TypeORM, autenticación/RBAC (AuthModule) y los módulos de dominio.
  */
 @Module({
   imports: [
@@ -36,6 +37,9 @@ import { AsistenciaModule } from './asistencia/asistencia.module';
         extra: { allowPublicKeyRetrieval: true },
       }),
     }),
+
+    // Habilita validación JWT y control de roles (ADMIN, ENTRENADOR, SOCIO) en el microservicio
+    AuthModule,
 
     // Registra los módulos encargados de la gestión de clases y entrenadores
     ClasesModule,
