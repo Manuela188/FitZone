@@ -26,4 +26,4 @@ export class Clase {
   @Column({ type: 'varchar', length: 30, default: 'programada' })
   estado: string;
 }
-}
+
