@@ -21,11 +21,20 @@ spec:
             - containerPort: 8080
           env:
             - name: AUTH_URL
-              value: http://auth:3000
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: AUTH_URL
             - name: NEGOCIO_URL
-              value: http://negocio:3000
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: NEGOCIO_URL
             - name: AUDITORIA_URL
-              value: http://auditoria:3000
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: AUDITORIA_URL
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:

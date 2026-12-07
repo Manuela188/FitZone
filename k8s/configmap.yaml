@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fitzone-config
+data:
+  DB_PORT: "3306"
+  DB_USERNAME: root
+  SERVICE_PORT: "3000"
+  AUTH_DB_HOST: mysql-auth
+  AUTH_DB_NAME: auth_db
+  NEGOCIO_DB_HOST: mysql-negocio
+  NEGOCIO_DB_NAME: negocio_db
+  AUDITORIA_DB_HOST: mysql-auditoria
+  AUDITORIA_DB_NAME: auditoria_db
+  AUTH_URL: http://auth:3000
+  NEGOCIO_URL: http://negocio:3000
+  AUDITORIA_URL: http://auditoria:3000

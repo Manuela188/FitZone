@@ -35,7 +35,10 @@ spec:
                   name: fitzone-secrets
                   key: AUDITORIA_DB_ROOT_PASSWORD
             - name: MYSQL_DATABASE
-              value: auditoria_db
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: AUDITORIA_DB_NAME
           resources:
             requests:
               memory: 256Mi
