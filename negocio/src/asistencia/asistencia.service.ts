@@ -28,55 +28,45 @@ export class AsistenciaService {
    * Antes de guardar, verifica que la reserva y la clase sean válidas.
    */
   async registrarAsistencia(dto: RegistrarAsistenciaDto): Promise<Reserva> {
-    // Busca la reserva que se desea actualizar.
     const reserva = await this.reservaRepository.findOne({
       where: { id: dto.reservaId },
     });
 
-    // Verifica que la reserva exista.
     if (!reserva) {
       throw new NotFoundException(
         `No existe una reserva con el id ${dto.reservaId}.`,
       );
     }
 
-    // No permite registrar asistencia en una reserva cancelada.
     if (reserva.estado === 'cancelada') {
       throw new ConflictException(
         'No se puede registrar asistencia sobre una reserva cancelada.',
       );
     }
 
-    // Evita registrar la asistencia más de una vez.
     if (reserva.estado !== 'reservada') {
       throw new ConflictException(
         `La asistencia de esta reserva ya fue registrada con estado "${reserva.estado}".`,
       );
     }
 
-    // Busca la clase relacionada con la reserva.
     const clase = await this.claseRepository.findOne({
       where: { id: reserva.claseId },
     });
 
-    // Verifica que la clase exista.
     if (!clase) {
       throw new NotFoundException(
         `No existe la clase asociada con id ${reserva.claseId}.`,
       );
     }
 
-    // No permite registrar asistencia si la clase fue cancelada.
     if (clase.estado === 'cancelada') {
       throw new ConflictException(
         'No se puede registrar asistencia en una clase que fue cancelada.',
       );
     }
 
-    // Actualiza el estado de la reserva según los datos recibidos.
     reserva.estado = dto.estado;
-
-    // Guarda los cambios en la base de datos.
     return await this.reservaRepository.save(reserva);
   }
 
@@ -85,25 +75,21 @@ export class AsistenciaService {
    * de cuántos socios asistieron, no asistieron o siguen pendientes.
    */
   async consultarPorClase(claseId: number) {
-    // Busca la clase por su identificador.
     const clase = await this.claseRepository.findOne({
       where: { id: claseId },
     });
 
-    // Si la clase no existe, devuelve un error.
     if (!clase) {
       throw new NotFoundException(
         `No existe una clase con el id ${claseId}.`,
       );
     }
 
-    // Obtiene todas las reservas asociadas a la clase, ordenadas por ID.
     const reservas = await this.reservaRepository.find({
       where: { claseId },
       order: { id: 'ASC' },
     });
 
-    // Cuenta las reservas según el estado de cada socio.
     const asistieron = reservas.filter((r) => r.estado === 'asistio').length;
     const noAsistieron = reservas.filter(
       (r) => r.estado === 'no asistio',
@@ -111,7 +97,6 @@ export class AsistenciaService {
     const pendientes = reservas.filter((r) => r.estado === 'reservada').length;
     const canceladas = reservas.filter((r) => r.estado === 'cancelada').length;
 
-    // Devuelve la información de la clase, el resumen y las reservas.
     return {
       claseId: clase.id,
       nombreClase: clase.nombre,
@@ -127,44 +112,50 @@ export class AsistenciaService {
   }
 
   /**
-   * Genera un reporte de ocupación para todas las clases registradas.
-   * Incluye los cupos ocupados, disponibles y el porcentaje de ocupación.
+   * Genera un reporte de ocupación por clase y por entrenador (% de cupo usado),
+   * con filtros opcionales de fechas (desde / hasta).
    */
-  async reporteOcupacion() {
-    // Obtiene las clases ordenadas por fecha y hora de inicio.
-    const clases = await this.claseRepository.find({
-      order: { fechaHoraInicio: 'ASC' },
-    });
+  async reporteOcupacion(filtros?: { desde?: string; hasta?: string }) {
+    const query = this.claseRepository
+      .createQueryBuilder('clase')
+      .orderBy('clase.fechaHoraInicio', 'ASC');
 
-    // Calcula la información de ocupación de cada clase.
-    const reporte = await Promise.all(
+    if (filtros?.desde) {
+      query.andWhere('clase.fechaHoraInicio >= :desde', {
+        desde: new Date(`${filtros.desde}T00:00:00`),
+      });
+    }
+
+    if (filtros?.hasta) {
+      query.andWhere('clase.fechaHoraInicio <= :hasta', {
+        hasta: new Date(`${filtros.hasta}T23:59:59`),
+      });
+    }
+
+    const clases = await query.getMany();
+
+    // 1. Ocupación por clase
+    const porClase = await Promise.all(
       clases.map(async (clase) => {
-        // Consulta las reservas correspondientes a la clase actual.
         const reservas = await this.reservaRepository.find({
           where: { claseId: clase.id },
         });
 
-        // Cuenta los cupos ocupados por reservas activas o socios que asistieron.
         const cuposOcupados = reservas.filter(
           (r) => r.estado === 'reservada' || r.estado === 'asistio',
         ).length;
 
-        // Cuenta únicamente las reservas en las que el socio asistió.
         const totalAsistencias = reservas.filter(
           (r) => r.estado === 'asistio',
         ).length;
 
-        // Calcula los cupos disponibles, evitando que el resultado sea negativo.
         const cuposDisponibles = Math.max(0, clase.cupo - cuposOcupados);
 
-        // Calcula el porcentaje de ocupación de la clase.
-        // Si el cupo total es cero, el porcentaje será cero para evitar una división inválida.
         const porcentajeOcupacion =
           clase.cupo > 0
             ? Number(((cuposOcupados / clase.cupo) * 100).toFixed(2))
             : 0;
 
-        // Organiza los datos que se mostrarán en el reporte.
         return {
           claseId: clase.id,
           nombre: clase.nombre,
@@ -182,7 +173,51 @@ export class AsistenciaService {
       }),
     );
 
-    // Devuelve el reporte completo de todas las clases.
-    return reporte;
+    // 2. Ocupación agrupada por entrenador (% de cupo usado)
+    const mapaEntrenadores = new Map<
+      number,
+      {
+        entrenadorId: number;
+        totalClases: number;
+        cupoTotal: number;
+        cuposOcupados: number;
+        totalAsistencias: number;
+      }
+    >();
+
+    for (const item of porClase) {
+      const actual = mapaEntrenadores.get(item.entrenadorId) ?? {
+        entrenadorId: item.entrenadorId,
+        totalClases: 0,
+        cupoTotal: 0,
+        cuposOcupados: 0,
+        totalAsistencias: 0,
+      };
+
+      actual.totalClases += 1;
+      actual.cupoTotal += item.cupoTotal;
+      actual.cuposOcupados += item.cuposOcupados;
+      actual.totalAsistencias += item.totalAsistencias;
+
+      mapaEntrenadores.set(item.entrenadorId, actual);
+    }
+
+    const porEntrenador = Array.from(mapaEntrenadores.values()).map((ent) => ({
+      ...ent,
+      cuposDisponibles: Math.max(0, ent.cupoTotal - ent.cuposOcupados),
+      porcentajeOcupacion:
+        ent.cupoTotal > 0
+          ? Number(((ent.cuposOcupados / ent.cupoTotal) * 100).toFixed(2))
+          : 0,
+    }));
+
+    return {
+      filtros: {
+        desde: filtros?.desde ?? null,
+        hasta: filtros?.hasta ?? null,
+      },
+      porClase,
+      porEntrenador,
+    };
   }
 }
