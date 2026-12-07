@@ -59,6 +59,7 @@ services:
       DB_PASSWORD: ${NEGOCIO_DB_ROOT_PASSWORD}
       DB_NAME: negocio_db
       JWT_SECRET: ${JWT_SECRET}
+      AUDITORIA_URL: http://auditoria:3000
     depends_on:
       mysql-negocio:
         condition: service_healthy

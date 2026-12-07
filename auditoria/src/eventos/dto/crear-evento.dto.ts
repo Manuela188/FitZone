@@ -2,6 +2,7 @@ import {
   IsDateString,
   IsInt,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   MaxLength,
@@ -13,7 +14,6 @@ export class CrearEventoDto {
   @MaxLength(50)
   servicioOrigen: string;
 
-  // Pueden venir nulos: el Gateway todavía no valida el JWT
   @IsOptional()
   @IsString()
   @MaxLength(50)
@@ -49,4 +49,22 @@ export class CrearEventoDto {
 
   @IsDateString()
   fecha: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  entidad?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  entidadId?: string | null;
+
+  @IsOptional()
+  @IsObject()
+  estadoAnterior?: Record<string, any> | null;
+
+  @IsOptional()
+  @IsObject()
+  estadoNuevo?: Record<string, any> | null;
 }

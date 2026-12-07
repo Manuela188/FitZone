@@ -31,4 +31,16 @@ export class EventoAuditoria {
 
   @Column({ type: 'datetime' })
   fecha: Date;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  entidad?: string | null;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  entidadId?: string | null;
+
+  @Column({ type: 'json', nullable: true })
+  estadoAnterior?: Record<string, any> | null;
+
+  @Column({ type: 'json', nullable: true })
+  estadoNuevo?: Record<string, any> | null;
 }
