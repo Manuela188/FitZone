@@ -1,4 +1,6 @@
-﻿import {
+﻿
+import { ApiBearerAuth } from '@nestjs/swagger';
+import {
   Body,
   Controller,
   Post,
@@ -50,6 +52,7 @@ export class AuthController {
   }
 
   // LISTAR USUARIOS (SOLO ADMIN)
+  @ApiBearerAuth('bearer')
   @Get('usuarios')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Rol.ADMIN)
@@ -58,6 +61,7 @@ export class AuthController {
   }
 
   // CAMBIAR ROL DE UN USUARIO (SOLO ADMIN)
+  @ApiBearerAuth('bearer')
   @Patch('usuarios/:id/rol')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Rol.ADMIN)
@@ -69,6 +73,7 @@ export class AuthController {
   }
 
   // ACTIVAR O DESACTIVAR USUARIO (SOLO ADMIN)
+  @ApiBearerAuth('bearer')
   @Patch('usuarios/:id/estado')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Rol.ADMIN)
@@ -77,6 +82,5 @@ export class AuthController {
     @Body() datos: CambiarEstadoDto,
   ) {
     return this.authService.cambiarEstadoUsuario(id, datos.activo);
-  }}
-
-
+  }
+}

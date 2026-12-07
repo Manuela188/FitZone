@@ -21,7 +21,14 @@ async function bootstrap() {
     .setTitle('FitZone - Auth Service')
     .setDescription('API de autenticación y gestión de usuarios de FitZone')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+      'bearer'
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
@@ -32,3 +39,4 @@ async function bootstrap() {
 }
 
 await bootstrap();
+
