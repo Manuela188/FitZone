@@ -11,6 +11,7 @@ import { ReportesModule } from './reportes/reportes.module';
 import { SociosModule } from './socios/socios.module';
 import { ReservasModule } from './reservas/reservas.module';
 import { AsistenciaModule } from './asistencia/asistencia.module';
+import { AuthModule } from './auth/auth.module';
 
 /**
  * Módulo raíz de la aplicación: configura variables de entorno, conexión a MySQL
@@ -38,6 +39,7 @@ import { AsistenciaModule } from './asistencia/asistencia.module';
     }),
 
     // Registra los módulos encargados de la gestión de clases y entrenadores
+    AuthModule,
     ClasesModule,
     EntrenadoresModule,
 
