@@ -26,6 +26,11 @@ spec:
               value: http://negocio:3000
             - name: AUDITORIA_URL
               value: http://auditoria:3000
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fitzone-secrets
+                  key: JWT_SECRET
           resources:
             requests:
               memory: 128Mi
