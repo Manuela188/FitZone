@@ -1,0 +1,20 @@
+meta {
+  name: Reporte de Ocupacion (Solo ADMIN)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/fitzone/asistencia/reporte/ocupacion?desde=2026-12-01&hasta=2026-12-31
+  body: none
+  auth: bearer
+}
+
+params:query {
+  desde: 2026-12-01
+  hasta: 2026-12-31
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}

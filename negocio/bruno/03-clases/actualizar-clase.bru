@@ -1,0 +1,21 @@
+meta {
+  name: Actualizar Clase (ADMIN)
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/fitzone/clases/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "cupo": 20
+  }
+}

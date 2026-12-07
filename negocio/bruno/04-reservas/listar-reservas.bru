@@ -1,0 +1,21 @@
+meta {
+  name: Listar Reservas
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/fitzone/reservas
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~socioId: 1
+  ~claseId: 1
+  ~estado: reservada
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}

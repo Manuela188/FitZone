@@ -1,0 +1,22 @@
+meta {
+  name: Listar Clases
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/fitzone/clases
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~tipo: spinning
+  ~entrenadorId: 1
+  ~desde: 2026-12-01
+  ~hasta: 2026-12-31
+}
+
+auth:bearer {
+  token: {{tokenSocio}}
+}

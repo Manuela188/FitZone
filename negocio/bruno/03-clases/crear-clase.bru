@@ -1,0 +1,26 @@
+meta {
+  name: Crear Clase (ADMIN)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/fitzone/clases
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "nombre": "Spinning Extremo",
+    "tipo": "spinning",
+    "entrenadorId": 1,
+    "fechaHoraInicio": "2026-12-15T08:00:00.000Z",
+    "fechaHoraFin": "2026-12-15T09:00:00.000Z",
+    "cupo": 15
+  }
+}
