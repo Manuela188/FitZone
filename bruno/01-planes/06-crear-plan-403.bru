@@ -1,0 +1,23 @@
+﻿meta {
+  name: Crear plan - Rol sin permiso (403)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/planes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Plan Trimestral",
+    "precio": 250000,
+    "duracionDias": 90
+  }
+}

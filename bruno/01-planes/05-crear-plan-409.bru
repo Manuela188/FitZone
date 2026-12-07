@@ -1,0 +1,23 @@
+﻿meta {
+  name: Crear plan - Conflicto / Duplicado (409)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/planes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Plan Mensual",
+    "precio": 95000,
+    "duracionDias": 30
+  }
+}

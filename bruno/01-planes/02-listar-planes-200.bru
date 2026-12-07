@@ -1,0 +1,15 @@
+﻿meta {
+  name: Listar planes - Éxito (200)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/planes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

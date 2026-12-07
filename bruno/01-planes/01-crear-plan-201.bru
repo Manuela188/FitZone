@@ -1,0 +1,23 @@
+﻿meta {
+  name: Crear plan - Éxito (201)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/planes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Plan Mensual",
+    "precio": 95000,
+    "duracionDias": 30
+  }
+}

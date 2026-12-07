@@ -1,0 +1,23 @@
+﻿meta {
+  name: Crear plan - Datos inválidos (400)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/planes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "",
+    "precio": -5000,
+    "duracionDias": 0
+  }
+}
