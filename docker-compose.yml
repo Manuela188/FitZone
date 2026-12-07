@@ -47,6 +47,7 @@ services:
       AUTH_URL: http://auth:3000
       NEGOCIO_URL: http://negocio:3000
       AUDITORIA_URL: http://auditoria:3000
+      JWT_SECRET: ${JWT_SECRET}
 
   negocio:
     build: ./negocio

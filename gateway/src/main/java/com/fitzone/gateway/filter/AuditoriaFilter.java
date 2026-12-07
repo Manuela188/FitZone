@@ -6,6 +6,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -13,6 +14,7 @@ import java.io.IOException;
 import java.time.Instant;
 
 @Component
+@Order(1)
 public class AuditoriaFilter extends OncePerRequestFilter {
 
     private final AuditoriaClient auditoriaClient;
@@ -29,7 +31,9 @@ public class AuditoriaFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
-            EventoAuditoria evento = new EventoAuditoria("gateway", null, null, request.getMethod(), request.getMethod(), request.getRequestURI(), request.getRemoteAddr(), response.getStatus(), Instant.now());
+            String usuarioId = (String) request.getAttribute("usuarioId");
+            String rol = (String) request.getAttribute("rol");
+            EventoAuditoria evento = new EventoAuditoria("gateway", usuarioId, rol, request.getMethod(), request.getMethod(), request.getRequestURI(), request.getRemoteAddr(), response.getStatus(), Instant.now());
             auditoriaClient.enviar(evento);
         }
     }
