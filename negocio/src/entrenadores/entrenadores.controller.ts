@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,19 +26,13 @@ import { EntrenadoresService } from './entrenadores.service';
 import { CreateEntrenadorDto } from './dto/create-entrenador.dto';
 import { UpdateEntrenadorDto } from './dto/update-entrenador.dto';
 
-// Agrupa los endpoints relacionados con la gestión de entrenadores.
-// Todas las rutas de este controlador comienzan con /entrenadores.
 @ApiTags('Entrenadores')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('entrenadores')
 export class EntrenadoresController {
-  // Se inyecta el servicio encargado de realizar las operaciones
-  // de registro, consulta, actualización y desactivación de entrenadores.
   constructor(private readonly entrenadoresService: EntrenadoresService) {}
 
-  // Endpoint para registrar un nuevo entrenador.
-  // Recibe los datos del cuerpo de la petición y los envía al servicio.
   @Post()
   @Roles(Rol.ADMIN)
   @ApiOperation({ summary: 'Registrar un nuevo entrenador (Solo ADMIN)' })
@@ -46,12 +41,10 @@ export class EntrenadoresController {
   @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente)' })
   @ApiResponse({ status: 403, description: 'Prohibido (rol sin permisos)' })
   @ApiResponse({ status: 409, description: 'El correo o usuarioId ingresados ya se encuentran registrados' })
-  create(@Body() createDto: CreateEntrenadorDto) {
-    return this.entrenadoresService.create(createDto);
+  create(@Body() createDto: CreateEntrenadorDto, @Req() req: any) {
+    return this.entrenadoresService.create(createDto, req.user);
   }
 
-  // Endpoint para consultar la lista de entrenadores.
-  // Permite filtrar los resultados por especialidad y estado de actividad.
   @Get()
   @Roles(Rol.ADMIN, Rol.ENTRENADOR, Rol.SOCIO)
   @ApiOperation({ summary: 'Listar entrenadores con filtros opcionales' })
@@ -72,7 +65,6 @@ export class EntrenadoresController {
     });
   }
 
-  // Endpoint para consultar un entrenador específico mediante su ID.
   @Get(':id')
   @Roles(Rol.ADMIN, Rol.ENTRENADOR, Rol.SOCIO)
   @ApiOperation({ summary: 'Consultar un entrenador por id' })
@@ -84,8 +76,6 @@ export class EntrenadoresController {
     return this.entrenadoresService.findOne(id);
   }
 
-  // Endpoint para actualizar parcialmente la información de un entrenador.
-  // Solo se modifican los campos que se envían en la petición.
   @Patch(':id')
   @Roles(Rol.ADMIN)
   @ApiOperation({ summary: 'Actualizar parcialmente un entrenador (Solo ADMIN)' })
@@ -98,11 +88,11 @@ export class EntrenadoresController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateDto: UpdateEntrenadorDto,
+    @Req() req: any,
   ) {
-    return this.entrenadoresService.update(id, updateDto);
+    return this.entrenadoresService.update(id, updateDto, req.user);
   }
 
-  // Endpoint para desactivar un entrenador sin eliminarlo del sistema.
   @Patch(':id/desactivar')
   @Roles(Rol.ADMIN)
   @ApiOperation({ summary: 'Desactivar un entrenador (Solo ADMIN)' })
@@ -111,7 +101,7 @@ export class EntrenadoresController {
   @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente)' })
   @ApiResponse({ status: 403, description: 'Prohibido (rol sin permisos)' })
   @ApiResponse({ status: 404, description: 'El entrenador no se encontró' })
-  desactivar(@Param('id', ParseIntPipe) id: number) {
-    return this.entrenadoresService.desactivar(id);
+  desactivar(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    return this.entrenadoresService.desactivar(id, req.user);
   }
 }

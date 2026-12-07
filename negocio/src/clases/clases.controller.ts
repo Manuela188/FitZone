@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -42,8 +43,8 @@ export class ClasesController {
   @ApiResponse({ status: 403, description: 'Prohibido (rol sin permisos).' })
   @ApiResponse({ status: 404, description: 'Entrenador no encontrado.' })
   @ApiResponse({ status: 409, description: 'Cruce de horario del entrenador.' })
-  create(@Body() createDto: CreateClaseDto) {
-    return this.clasesService.create(createDto);
+  create(@Body() createDto: CreateClaseDto, @Req() req: any) {
+    return this.clasesService.create(createDto, req.user);
   }
 
   @Get()
@@ -102,7 +103,8 @@ export class ClasesController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateDto: UpdateClaseDto,
+    @Req() req: any,
   ) {
-    return this.clasesService.update(id, updateDto);
+    return this.clasesService.update(id, updateDto, req.user);
   }
 }

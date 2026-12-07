@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,17 +26,13 @@ import { Rol } from '../auth/roles/rol.enum';
 import { ReservasService } from './reservas.service';
 import { CreateReservaDto } from './dto/create-reserva.dto';
 
-// Agrupa los endpoints de reservas bajo la categoría "Reservas" en Swagger.
 @ApiTags('Reservas')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-// Define la ruta base para todas las operaciones de este controlador.
 @Controller('reservas')
 export class ReservasController {
-  // Inyecta el servicio encargado de realizar las operaciones y aplicar las reglas de negocio de las reservas.
   constructor(private readonly reservasService: ReservasService) {}
 
-  // Crea una nueva reserva para un socio en una clase.
   @Post()
   @Roles(Rol.ADMIN, Rol.SOCIO)
   @ApiOperation({ summary: 'Reservar un cupo en una clase (ADMIN o SOCIO)' })
@@ -49,12 +46,10 @@ export class ReservasController {
     description:
       'Regla de negocio violada (cupo lleno, sin membresía vigente, límite semanal o cruce de horario).',
   })
-  create(@Body() createDto: CreateReservaDto) {
-    // Envía los datos recibidos al servicio para validar y registrar la reserva.
-    return this.reservasService.create(createDto);
+  create(@Body() createDto: CreateReservaDto, @Req() req: any) {
+    return this.reservasService.create(createDto, req.user);
   }
 
-  // Consulta todas las reservas, permitiendo filtrar los resultados.
   @Get()
   @Roles(Rol.ADMIN, Rol.ENTRENADOR, Rol.SOCIO)
   @ApiOperation({ summary: 'Listar reservas con filtros opcionales' })
@@ -68,7 +63,6 @@ export class ReservasController {
     @Query('claseId') claseId?: string,
     @Query('estado') estado?: string,
   ) {
-    // Convierte el identificador del socio a número y valida que sea numérico.
     let socioIdNum: number | undefined;
     if (socioId !== undefined) {
       socioIdNum = Number(socioId);
@@ -79,7 +73,6 @@ export class ReservasController {
       }
     }
 
-    // Convierte el identificador de la clase a número y valida que sea numérico.
     let claseIdNum: number | undefined;
     if (claseId !== undefined) {
       claseIdNum = Number(claseId);
@@ -90,7 +83,6 @@ export class ReservasController {
       }
     }
 
-    // Envía los filtros al servicio para obtener las reservas correspondientes.
     return this.reservasService.findAll({
       socioId: socioIdNum,
       claseId: claseIdNum,
@@ -98,7 +90,6 @@ export class ReservasController {
     });
   }
 
-  // Busca una reserva específica utilizando su identificador.
   @Get(':id')
   @Roles(Rol.ADMIN, Rol.ENTRENADOR, Rol.SOCIO)
   @ApiOperation({ summary: 'Consultar detalle de una reserva por ID' })
@@ -107,11 +98,9 @@ export class ReservasController {
   @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente).' })
   @ApiResponse({ status: 404, description: 'Reserva no encontrada.' })
   findOne(@Param('id', ParseIntPipe) id: number) {
-    // ParseIntPipe convierte el ID a entero antes de enviarlo al servicio.
     return this.reservasService.findOne(id);
   }
 
-  // Permite cancelar una reserva existente.
   @Patch(':id/cancelar')
   @Roles(Rol.ADMIN, Rol.SOCIO)
   @ApiOperation({
@@ -126,8 +115,7 @@ export class ReservasController {
     status: 409,
     description: 'Cancelación tardía (menos de 2 horas) o reserva ya cancelada.',
   })
-  cancelar(@Param('id', ParseIntPipe) id: number) {
-    // Delega al servicio la validación del tiempo de cancelación y la actualización de la reserva.
-    return this.reservasService.cancelar(id);
+  cancelar(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    return this.reservasService.cancelar(id, req.user);
   }
 }

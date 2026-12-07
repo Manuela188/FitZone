@@ -7,27 +7,23 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Reserva } from '../reservas/entities/reserva.entity';
 import { Clase } from '../clases/entities/clase.entity';
+import { AuditService } from '../audit/audit.service';
 import { RegistrarAsistenciaDto } from './dto/registrar-asistencia.dto';
 
-/**
- * Servicio encargado de registrar la asistencia de los socios
- * y generar consultas y reportes sobre las clases.
- */
 @Injectable()
 export class AsistenciaService {
-  // Repositorios utilizados para consultar y actualizar reservas y clases.
   constructor(
     @InjectRepository(Reserva)
     private readonly reservaRepository: Repository<Reserva>,
     @InjectRepository(Clase)
     private readonly claseRepository: Repository<Clase>,
+    private readonly auditService: AuditService,
   ) {}
 
-  /**
-   * Registra si un socio asistió o no a una clase.
-   * Antes de guardar, verifica que la reserva y la clase sean válidas.
-   */
-  async registrarAsistencia(dto: RegistrarAsistenciaDto): Promise<Reserva> {
+  async registrarAsistencia(
+    dto: RegistrarAsistenciaDto,
+    usuario?: any,
+  ): Promise<Reserva> {
     const reserva = await this.reservaRepository.findOne({
       where: { id: dto.reservaId },
     });
@@ -66,14 +62,27 @@ export class AsistenciaService {
       );
     }
 
+    const estadoAnterior = { ...reserva };
+
     reserva.estado = dto.estado;
-    return await this.reservaRepository.save(reserva);
+    const reservaActualizada = await this.reservaRepository.save(reserva);
+
+    await this.auditService.registrarEvento({
+      usuarioId: usuario?.sub ?? usuario?.id ?? null,
+      rol: usuario?.rol ?? null,
+      tipoAccion: 'REGISTRAR_ASISTENCIA',
+      metodo: 'POST',
+      ruta: '/api/fitzone/asistencia',
+      codigoRespuesta: 201,
+      entidad: 'asistencia',
+      entidadId: reservaActualizada.id,
+      estadoAnterior,
+      estadoNuevo: { ...reservaActualizada },
+    });
+
+    return reservaActualizada;
   }
 
-  /**
-   * Consulta las reservas de una clase y muestra un resumen
-   * de cuántos socios asistieron, no asistieron o siguen pendientes.
-   */
   async consultarPorClase(claseId: number) {
     const clase = await this.claseRepository.findOne({
       where: { id: claseId },
@@ -85,17 +94,23 @@ export class AsistenciaService {
       );
     }
 
-    const reservas = await this.reservaRepository.find({
+    const reservas: Reserva[] = await this.reservaRepository.find({
       where: { claseId },
       order: { id: 'ASC' },
     });
 
-    const asistieron = reservas.filter((r) => r.estado === 'asistio').length;
-    const noAsistieron = reservas.filter(
-      (r) => r.estado === 'no asistio',
+    const asistieron = reservas.filter(
+      (r: Reserva) => r.estado === 'asistio',
     ).length;
-    const pendientes = reservas.filter((r) => r.estado === 'reservada').length;
-    const canceladas = reservas.filter((r) => r.estado === 'cancelada').length;
+    const noAsistieron = reservas.filter(
+      (r: Reserva) => r.estado === 'no asistio',
+    ).length;
+    const pendientes = reservas.filter(
+      (r: Reserva) => r.estado === 'reservada',
+    ).length;
+    const canceladas = reservas.filter(
+      (r: Reserva) => r.estado === 'cancelada',
+    ).length;
 
     return {
       claseId: clase.id,
@@ -111,10 +126,6 @@ export class AsistenciaService {
     };
   }
 
-  /**
-   * Genera un reporte de ocupación por clase y por entrenador (% de cupo usado),
-   * con filtros opcionales de fechas (desde / hasta).
-   */
   async reporteOcupacion(filtros?: { desde?: string; hasta?: string }) {
     const query = this.claseRepository
       .createQueryBuilder('clase')
@@ -132,21 +143,20 @@ export class AsistenciaService {
       });
     }
 
-    const clases = await query.getMany();
+    const clases: Clase[] = await query.getMany();
 
-    // 1. Ocupación por clase
     const porClase = await Promise.all(
-      clases.map(async (clase) => {
-        const reservas = await this.reservaRepository.find({
+      clases.map(async (clase: Clase) => {
+        const reservas: Reserva[] = await this.reservaRepository.find({
           where: { claseId: clase.id },
         });
 
         const cuposOcupados = reservas.filter(
-          (r) => r.estado === 'reservada' || r.estado === 'asistio',
+          (r: Reserva) => r.estado === 'reservada' || r.estado === 'asistio',
         ).length;
 
         const totalAsistencias = reservas.filter(
-          (r) => r.estado === 'asistio',
+          (r: Reserva) => r.estado === 'asistio',
         ).length;
 
         const cuposDisponibles = Math.max(0, clase.cupo - cuposOcupados);
@@ -173,7 +183,6 @@ export class AsistenciaService {
       }),
     );
 
-    // 2. Ocupación agrupada por entrenador (% de cupo usado)
     const mapaEntrenadores = new Map<
       number,
       {
