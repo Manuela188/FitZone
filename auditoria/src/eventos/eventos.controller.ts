@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+﻿import { Body, Controller, Get, Post, Query, Param } from '@nestjs/common';
 import { CrearEventoDto } from './dto/crear-evento.dto';
 import { EventosService } from './eventos.service';
 
@@ -14,7 +14,30 @@ export class EventosController {
 
   // Consulta: llega por el Gateway como /api/audit/eventos
   @Get('audit/eventos')
-  listar() {
-    return this.eventosService.listar();
+  listar(
+    @Query('usuarioId') usuarioId?: string,
+    @Query('servicioOrigen') servicioOrigen?: string,
+    @Query('tipoAccion') tipoAccion?: string,
+    @Query('entidad') entidad?: string,
+    @Query('entidadId') entidadId?: string,
+    @Query('fechaInicio') fechaInicio?: string,
+    @Query('fechaFin') fechaFin?: string,
+  ) {
+    return this.eventosService.listar({
+      usuarioId,
+      servicioOrigen,
+      tipoAccion,
+      entidad,
+      entidadId,
+      fechaInicio,
+      fechaFin,
+    });
+  }
+  @Get('audit/eventos/registro/:entidad/:entidadId')
+  historial(
+    @Param('entidad') entidad: string,
+    @Param('entidadId') entidadId: string,
+  ) {
+    return this.eventosService.historial(entidad, entidadId);
   }
 }

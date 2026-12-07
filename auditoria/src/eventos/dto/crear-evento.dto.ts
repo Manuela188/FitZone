@@ -1,4 +1,4 @@
-import {
+﻿import {
   IsDateString,
   IsInt,
   IsNotEmpty,
@@ -13,7 +13,7 @@ export class CrearEventoDto {
   @MaxLength(50)
   servicioOrigen: string;
 
-  // Pueden venir nulos: el Gateway todavía no valida el JWT
+  // Pueden venir nulos: el Gateway todavÃ­a no valida el JWT
   @IsOptional()
   @IsString()
   @MaxLength(50)
@@ -23,6 +23,16 @@ export class CrearEventoDto {
   @IsString()
   @MaxLength(20)
   rol?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  entidad?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  entidadId?: string | null;
 
   @IsString()
   @IsNotEmpty()
