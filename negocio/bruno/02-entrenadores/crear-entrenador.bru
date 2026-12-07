@@ -1,0 +1,25 @@
+meta {
+  name: Crear Entrenador (ADMIN)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/fitzone/entrenadores
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "nombre": "Carlos Mendoza",
+    "email": "carlos.mendoza@fitzone.com",
+    "especialidad": "Spinning",
+    "telefono": "3001234567",
+    "usuarioId": 2
+  }
+}

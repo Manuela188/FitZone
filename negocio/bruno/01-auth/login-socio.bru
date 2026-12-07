@@ -1,0 +1,24 @@
+meta {
+  name: Login Socio
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "socio@fitzone.com",
+    "password": "Password123!"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 || res.status === 201) {
+    bru.setEnvVar("tokenSocio", res.body.access_token || res.body.token);
+  }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Cancelar Reserva (SOCIO o ADMIN)
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/fitzone/reservas/1/cancelar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSocio}}
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Actualizar Entrenador (ADMIN)
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/fitzone/entrenadores/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "especialidad": "CrossFit y Funcional"
+  }
+}
