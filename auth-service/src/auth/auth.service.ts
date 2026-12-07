@@ -1,4 +1,4 @@
-
+﻿
 import {
   Injectable,
   ConflictException,
@@ -25,7 +25,7 @@ export class AuthService {
 
     if (usuarioExistente) {
       throw new ConflictException(
-        'El correo electrónico ya está registrado',
+        'El correo electrÃ³nico ya estÃ¡ registrado',
       );
     }
 
@@ -38,18 +38,20 @@ export class AuthService {
       rol: Rol.SOCIO,
     });
 
+    const payload = {
+      sub: usuario.id,
+      email: usuario.email,
+      rol: usuario.rol,
+    };
+
+    const accessToken = await this.jwtService.signAsync(payload);
+
     return {
-      mensaje: 'Usuario registrado correctamente',
-      usuario: {
-        id: usuario.id,
-        email: usuario.email,
-        nombreCompleto: usuario.nombreCompleto,
-        rol: usuario.rol,
-      },
+      accessToken,
     };
   }
 
-  // INICIO DE SESIÓN
+  // INICIO DE SESIÃ“N
   async login(email: string, password: string) {
     const usuario =
       await this.usuariosService.buscarPorEmailConPassword(email);
@@ -76,15 +78,27 @@ export class AuthService {
     const accessToken = await this.jwtService.signAsync(payload);
 
     return {
-      mensaje: 'Inicio de sesión exitoso',
-      access_token: accessToken,
-      usuario: {
-        id: usuario.id,
-        email: usuario.email,
-        nombreCompleto: usuario.nombreCompleto,
-        rol: usuario.rol,
-      },
+      accessToken,
     };
   }
+
+  // Funciones administrativas de usuarios
+  listarUsuarios() {
+    return this.usuariosService.listarTodos();
+  }
+
+  cambiarRolUsuario(id: number, rol: Rol) {
+    return this.usuariosService.cambiarRol(id, rol);
+  }
+
+  cambiarEstadoUsuario(id: number, activo: boolean) {
+    return this.usuariosService.cambiarEstado(id, activo);
+  }
 }
+
+
+
+
+
+
 

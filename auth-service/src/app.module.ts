@@ -1,4 +1,4 @@
-
+﻿
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -24,6 +24,9 @@ import { AuthModule } from './auth/auth.module.js';
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
+        extra: {
+          allowPublicKeyRetrieval: true,
+        },
         autoLoadEntities: true,
         synchronize: true,
         extra: { allowPublicKeyRetrieval: true },
@@ -37,3 +40,4 @@ import { AuthModule } from './auth/auth.module.js';
   providers: [AppService],
 })
 export class AppModule {}
+
