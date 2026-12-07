@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: negocio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: negocio
+  template:
+    metadata:
+      labels:
+        app: negocio
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: negocio
+          image: fitzone-negocio:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DB_HOST
+              value: mysql-negocio
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USERNAME
+              value: root
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fitzone-secrets
+                  key: NEGOCIO_DB_ROOT_PASSWORD
+            - name: DB_NAME
+              value: negocio_db
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: negocio
+spec:
+  selector:
+    app: negocio
+  ports:
+    - port: 3000
+      targetPort: 3000
