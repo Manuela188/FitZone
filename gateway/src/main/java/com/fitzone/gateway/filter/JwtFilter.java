@@ -36,7 +36,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {
-            responderNoAutorizado(request, response, "Token requerido");
+            responderError(request, response, HttpServletResponse.SC_UNAUTHORIZED, "Token requerido");
             return;
         }
 
@@ -45,12 +45,20 @@ public class JwtFilter extends OncePerRequestFilter {
         try {
             jwt = JWT.require(Algorithm.HMAC256(secret)).build().verify(token);
         } catch (JWTVerificationException e) {
-            responderNoAutorizado(request, response, "Token inválido o expirado");
+            responderError(request, response, HttpServletResponse.SC_UNAUTHORIZED, "Token inválido o expirado");
             return;
         }
 
+        String rol = jwt.getClaim("rol").asString();
         request.setAttribute("usuarioId", jwt.getSubject());
-        request.setAttribute("rol", jwt.getClaim("rol").asString());
+        request.setAttribute("rol", rol);
+
+        // La auditoría solo la consulta el ADMIN
+        if (esRutaDeAuditoria(request) && !"ADMIN".equals(rol)) {
+            responderError(request, response, HttpServletResponse.SC_FORBIDDEN,
+                    "Solo el ADMIN puede consultar la auditoría");
+            return;
+        }
 
         filterChain.doFilter(request, response);
     }
@@ -61,16 +69,21 @@ public class JwtFilter extends OncePerRequestFilter {
                 && ("/api/auth/login".equals(ruta) || "/api/auth/registro".equals(ruta));
     }
 
-    private void responderNoAutorizado(HttpServletRequest request,
-                                       HttpServletResponse response,
-                                       String mensaje) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+    private boolean esRutaDeAuditoria(HttpServletRequest request) {
+        return request.getRequestURI().startsWith("/api/audit");
+    }
+
+    private void responderError(HttpServletRequest request,
+                                HttpServletResponse response,
+                                int estado,
+                                String mensaje) throws IOException {
+        response.setStatus(estado);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         String path = request.getRequestURI().replace("\\", "\\\\").replace("\"", "\\\"");
         String json = String.format(
-                "{\"statusCode\":401,\"message\":\"%s\",\"timestamp\":\"%s\",\"path\":\"%s\"}",
-                mensaje, Instant.now(), path);
+                "{\"statusCode\":%d,\"message\":\"%s\",\"timestamp\":\"%s\",\"path\":\"%s\"}",
+                estado, mensaje, Instant.now(), path);
         response.getWriter().write(json);
     }
 }
