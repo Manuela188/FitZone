@@ -39,8 +39,7 @@ services:
       timeout: 5s
       retries: 10
 
-
-  gateway:                 
+  gateway:
     build: ./gateway
     ports:
       - "8080:8080"
@@ -48,9 +47,6 @@ services:
       AUTH_URL: http://auth:3000
       NEGOCIO_URL: http://negocio:3000
       AUDITORIA_URL: http://auditoria:3000
-
-
-
 
   negocio:
     build: ./negocio
@@ -79,7 +75,18 @@ services:
       mysql-auth:
         condition: service_healthy
 
-
+  auditoria:
+    build: ./auditoria
+    environment:
+      PORT: 3000
+      DB_HOST: mysql-auditoria
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${AUDITORIA_DB_ROOT_PASSWORD}
+      DB_NAME: auditoria_db
+    depends_on:
+      mysql-auditoria:
+        condition: service_healthy
 
 volumes:
   auth_data:
