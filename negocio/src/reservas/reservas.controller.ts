@@ -8,19 +8,27 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiOperation,
   ApiParam,
   ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Rol } from '../auth/roles/rol.enum';
 import { ReservasService } from './reservas.service';
 import { CreateReservaDto } from './dto/create-reserva.dto';
 
 // Agrupa los endpoints de reservas bajo la categoría "Reservas" en Swagger.
 @ApiTags('Reservas')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 // Define la ruta base para todas las operaciones de este controlador.
 @Controller('reservas')
 export class ReservasController {
@@ -29,9 +37,12 @@ export class ReservasController {
 
   // Crea una nueva reserva para un socio en una clase.
   @Post()
+  @Roles(Rol.ADMIN, Rol.SOCIO)
   @ApiOperation({ summary: 'Reservar un cupo en una clase (ADMIN o SOCIO)' })
   @ApiResponse({ status: 201, description: 'Reserva creada exitosamente.' })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos.' })
+  @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente).' })
+  @ApiResponse({ status: 403, description: 'Prohibido (rol sin permisos).' })
   @ApiResponse({ status: 404, description: 'Socio o clase no encontrada.' })
   @ApiResponse({
     status: 409,
@@ -45,11 +56,13 @@ export class ReservasController {
 
   // Consulta todas las reservas, permitiendo filtrar los resultados.
   @Get()
+  @Roles(Rol.ADMIN, Rol.ENTRENADOR, Rol.SOCIO)
   @ApiOperation({ summary: 'Listar reservas con filtros opcionales' })
   @ApiQuery({ name: 'socioId', required: false, example: 1 })
   @ApiQuery({ name: 'claseId', required: false, example: 1 })
   @ApiQuery({ name: 'estado', required: false, example: 'reservada' })
   @ApiResponse({ status: 200, description: 'Listado de reservas.' })
+  @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente).' })
   findAll(
     @Query('socioId') socioId?: string,
     @Query('claseId') claseId?: string,
@@ -87,9 +100,11 @@ export class ReservasController {
 
   // Busca una reserva específica utilizando su identificador.
   @Get(':id')
+  @Roles(Rol.ADMIN, Rol.ENTRENADOR, Rol.SOCIO)
   @ApiOperation({ summary: 'Consultar detalle de una reserva por ID' })
   @ApiParam({ name: 'id', description: 'ID numérico de la reserva' })
   @ApiResponse({ status: 200, description: 'Reserva encontrada.' })
+  @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente).' })
   @ApiResponse({ status: 404, description: 'Reserva no encontrada.' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     // ParseIntPipe convierte el ID a entero antes de enviarlo al servicio.
@@ -98,11 +113,14 @@ export class ReservasController {
 
   // Permite cancelar una reserva existente.
   @Patch(':id/cancelar')
+  @Roles(Rol.ADMIN, Rol.SOCIO)
   @ApiOperation({
     summary: 'Cancelar una reserva (mínimo 2 horas antes de la clase)',
   })
   @ApiParam({ name: 'id', description: 'ID numérico de la reserva' })
   @ApiResponse({ status: 200, description: 'Reserva cancelada exitosamente.' })
+  @ApiResponse({ status: 401, description: 'No autorizado (token inválido o ausente).' })
+  @ApiResponse({ status: 403, description: 'Prohibido (rol sin permisos).' })
   @ApiResponse({ status: 404, description: 'Reserva no encontrada.' })
   @ApiResponse({
     status: 409,
