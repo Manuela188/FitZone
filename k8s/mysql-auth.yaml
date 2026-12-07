@@ -35,7 +35,10 @@ spec:
                   name: fitzone-secrets
                   key: AUTH_DB_ROOT_PASSWORD
             - name: MYSQL_DATABASE
-              value: auth_db
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: AUTH_DB_NAME
           resources:
             requests:
               memory: 256Mi

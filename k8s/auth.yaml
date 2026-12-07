@@ -21,20 +21,35 @@ spec:
             - containerPort: 3000
           env:
             - name: PORT
-              value: "3000"
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: SERVICE_PORT
             - name: DB_HOST
-              value: mysql-auth
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: AUTH_DB_HOST
             - name: DB_PORT
-              value: "3306"
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: DB_PORT
             - name: DB_USERNAME
-              value: root
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: DB_USERNAME
+            - name: DB_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: fitzone-config
+                  key: AUTH_DB_NAME
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: fitzone-secrets
                   key: AUTH_DB_ROOT_PASSWORD
-            - name: DB_DATABASE
-              value: auth_db
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
