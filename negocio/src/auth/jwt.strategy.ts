@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { Rol } from './rol.enum';
+import { Rol } from './roles/rol.enum';
 
 interface JwtPayload {
   sub: number;

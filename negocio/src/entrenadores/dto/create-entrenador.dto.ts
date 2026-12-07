@@ -63,7 +63,7 @@ export class CreateEntrenadorDto {
   @MaxLength(120, { message: 'El campo correo no puede superar los 120 caracteres' })
   correo: string;
 
-  // Indica si el entrenador se encuentra activo dentro del sistema.
+   // Indica si el entrenador se encuentra activo dentro del sistema.
   // Es opcional, por lo que puede omitirse al momento de registrarlo.
   @ApiProperty({
     example: true,
