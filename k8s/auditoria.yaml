@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auditoria
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auditoria
+  template:
+    metadata:
+      labels:
+        app: auditoria
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: auditoria
+          image: fitzone-auditoria:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DB_HOST
+              value: mysql-auditoria
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USERNAME
+              value: root
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fitzone-secrets
+                  key: AUDITORIA_DB_ROOT_PASSWORD
+            - name: DB_NAME
+              value: auditoria_db
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auditoria
+spec:
+  selector:
+    app: auditoria
+  ports:
+    - port: 3000
+      targetPort: 3000
